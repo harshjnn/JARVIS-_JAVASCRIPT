@@ -1,0 +1,100 @@
+const btn = document.querySelector('.talk');
+const content = document.querySelector('.content');
+
+// Speak function
+function speak(text) {
+    const text_speak = new SpeechSynthesisUtterance(text);
+    text_speak.rate = 1;
+    text_speak.volume = 1;
+    text_speak.pitch = 1;
+    window.speechSynthesis.speak(text_speak);
+}
+
+// Wish message
+function wishMe() {
+    const day = new Date();
+    const hour = day.getHours();
+    if (hour >= 0 && hour < 12) {
+        speak("Good Morning Boss...");
+    } else if (hour >= 12 && hour < 17) {
+        speak("Good Afternoon Master...");
+    } else {
+        speak("Good Evening Sir...");
+    }
+}
+
+// Greet on load
+window.addEventListener('load', () => {
+    speak("Initializing JARVIS...");
+    wishMe();
+});
+
+// Speech Recognition setup
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.continuous = false;
+recognition.interimResults = false;
+recognition.lang = "en-US";
+
+recognition.onstart = () => {
+    console.log("Voice recognition activated");
+};
+
+recognition.onerror = (event) => {
+    console.error("Speech recognition error:", event.error);
+};
+
+recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    content.textContent = transcript;
+    takeCommand(transcript.toLowerCase());
+};
+
+// Start listening on button click
+btn.addEventListener('click', () => {
+    content.textContent = "Listening...";
+    recognition.start();
+});
+
+// Command handler
+function takeCommand(message) {
+    if (message.includes('hey') || message.includes('hello')) {
+        speak("Hello Sir, How May I Help You?");
+    } 
+    else if (message.includes("open google")) {
+        window.open("https://google.com", "_blank");
+        speak("Opening Google...");
+    } 
+    else if (message.includes("open youtube")) {
+        window.open("https://youtube.com", "_blank");
+        speak("Opening Youtube...");
+    } 
+    else if (message.includes("open facebook")) {
+        window.open("https://facebook.com", "_blank");
+        speak("Opening Facebook...");
+    } 
+    else if (message.includes('what is') || message.includes('who is') || message.includes('what are')) {
+        window.open(`https://www.google.com/search?q=${message.replace(/ /g, "+")}`, "_blank");
+        speak("This is what I found on the internet regarding " + message);
+    } 
+    else if (message.includes('wikipedia')) {
+        window.open(`https://en.wikipedia.org/wiki/${message.replace("wikipedia", "").trim()}`, "_blank");
+        speak("This is what I found on Wikipedia regarding " + message);
+    } 
+    else if (message.includes('time')) {
+        const time = new Date().toLocaleString(undefined, { hour: "numeric", minute: "numeric" });
+        speak("The current time is " + time);
+    } 
+    else if (message.includes('date')) {
+        const date = new Date().toLocaleString(undefined, { month: "short", day: "numeric" });
+        speak("Today's date is " + date);
+    } 
+    else if (message.includes('calculator')) {
+        speak("Opening Calculator");
+        window.open('Calculator:///', "_blank");
+    } 
+    else {
+        window.open(`https://www.google.com/search?q=${message.replace(/ /g, "+")}`, "_blank");
+        speak("I found some information for " + message + " on Google");
+    }
+}
